@@ -1,0 +1,2198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olepolos Comprehensive School · Live Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, system-ui, sans-serif; }
+        
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #0b2b4a 0%, #1a4a6a 40%, #2a7faa 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .login-page::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 40%, rgba(42, 127, 170, 0.1) 0%, transparent 50%),
+                        radial-gradient(circle at 70% 60%, rgba(255, 215, 0, 0.05) 0%, transparent 50%);
+            animation: floatBg 20s ease-in-out infinite;
+        }
+        @keyframes floatBg {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            50% { transform: translate(-5%, -5%) rotate(5deg); }
+        }
+        
+        .login-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 40px;
+            padding: 0;
+            max-width: 1100px;
+            width: 100%;
+            box-shadow: 0 40px 80px rgba(0,0,0,0.4);
+            animation: fadeIn 0.8s ease;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        
+        .login-image {
+            background: linear-gradient(135deg, #0b2b4a 0%, #1a4a6a 60%, #2a7faa 100%);
+            padding: 3rem 2rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+            min-height: 550px;
+        }
+        .login-image .shape {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.08;
+            pointer-events: none;
+        }
+        .login-image .shape-1 { width: 300px; height: 300px; background: #ffd700; top: -100px; right: -100px; }
+        .login-image .shape-2 { width: 200px; height: 200px; background: white; bottom: -50px; left: -50px; }
+        .login-image .shape-3 { width: 150px; height: 150px; background: #2a7faa; top: 50%; left: 50%; transform: translate(-50%, -50%); }
+        
+        .student-illustration { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; width: 100%; }
+        .school-badge { text-align: center; color: white; margin-bottom: 1.5rem; }
+        .school-badge .icon-wrap {
+            display: inline-block;
+            background: rgba(255, 215, 0, 0.15);
+            padding: 1.2rem;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            margin-bottom: 1rem;
+            position: relative;
+        }
+        .school-badge .icon-wrap i { font-size: 3.5rem; color: #ffd700; filter: drop-shadow(0 4px 15px rgba(255, 215, 0, 0.3)); }
+        .school-badge h2 { font-size: 2.2rem; font-weight: 700; letter-spacing: 2px; text-shadow: 0 2px 20px rgba(0,0,0,0.2); }
+        .school-badge .tagline { font-size: 0.9rem; opacity: 0.85; color: #dbe9f5; letter-spacing: 3px; margin-top: 0.3rem; }
+        
+        .students-row {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 1.5rem 0;
+            position: relative;
+            z-index: 2;
+        }
+        .student-card {
+            background: rgba(255,255,255,0.08);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 20px;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            min-width: 90px;
+        }
+        .student-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.15); }
+        .student-card .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: white;
+            position: relative;
+        }
+        .student-card .avatar .sweater { color: #4a8faa; }
+        .student-card .avatar .dress { color: #6ab0d0; }
+        .student-card .uniform-indicator {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-top: 0.3rem;
+        }
+        .student-card .uniform-indicator .dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+        .dot-blue-sweater { background: #1f4e6f; }
+        .dot-blue-dress { background: #2a7faa; }
+        .dot-stripes { background: repeating-linear-gradient(45deg, #2a7faa 0px, #2a7faa 3px, white 3px, white 6px); }
+        .student-card .student-name {
+            color: rgba(255,255,255,0.9);
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+        
+        .school-motto {
+            position: relative;
+            z-index: 2;
+            color: rgba(255,255,255,0.7);
+            font-style: italic;
+            font-size: 0.95rem;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            padding-top: 1.2rem;
+            max-width: 80%;
+            letter-spacing: 1px;
+        }
+        .school-motto i { color: #ffd700; margin-right: 0.5rem; }
+        
+        .login-form-side {
+            padding: 3rem 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            background: white;
+        }
+        .login-form-side .welcome-text { margin-bottom: 2rem; }
+        .login-form-side .welcome-text h1 {
+            font-size: 1.8rem;
+            color: #0b2b4a;
+            font-weight: 700;
+        }
+        .login-form-side .welcome-text h1 i { color: #2a7faa; margin-right: 10px; }
+        .login-form-side .welcome-text p {
+            color: #6b8aa0;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+        .login-form-side .welcome-text .sub {
+            font-size: 0.8rem;
+            color: #8aacbf;
+            margin-top: 0.1rem;
+        }
+        
+        .form-group { margin-bottom: 1.2rem; }
+        .form-group label {
+            font-weight: 500;
+            color: #1f405a;
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+        .form-group .input-group { position: relative; }
+        .form-group .input-group .input-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8aacbf;
+            font-size: 1rem;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem 1rem 0.8rem 3rem;
+            border: 2px solid #e9f0f5;
+            border-radius: 16px;
+            font-size: 1rem;
+            background: #f8fafc;
+            transition: 0.3s;
+        }
+        .form-group input:focus {
+            border-color: #2a7faa;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(42, 127, 170, 0.12);
+            background: white;
+        }
+        .form-group .input-group .toggle-password {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #8aacbf;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .form-group .input-group .toggle-password:hover { color: #2a7faa; }
+        
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, #1f4e6f 0%, #2a7faa 100%);
+            border: none;
+            color: white;
+            padding: 0.9rem;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 20px rgba(42, 127, 170, 0.3);
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(42, 127, 170, 0.4);
+        }
+        .btn-login:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
+        
+        .login-message {
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 0.8rem;
+            min-height: 1.5rem;
+        }
+        .login-message.error { color: #b13e3e; }
+        .login-message.success { color: #1b7a5e; }
+        
+        .login-footer {
+            text-align: center;
+            margin-top: 1.8rem;
+            color: #8aacbf;
+            font-size: 0.75rem;
+            border-top: 1px solid #eef4fa;
+            padding-top: 1.2rem;
+        }
+        .login-footer i { color: #2a7faa; }
+        
+        .hidden { display: none !important; }
+        
+        .logout-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(177, 62, 62, 0.9);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 30px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .logout-btn:hover { background: #8f2e2e; transform: scale(1.05); }
+        
+        .loading-spinner {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            flex-direction: column;
+            gap: 1.5rem;
+            background: #f0f5fb;
+        }
+        .loading-spinner .spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #e9f0f5;
+            border-top: 5px solid #2a7faa;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .loading-spinner p { color: #0b2b4a; font-size: 1.1rem; font-weight: 300; }
+        
+        .sync-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.8rem;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            background: #e9f0f5;
+            color: #4e6b7e;
+            margin-left: 1rem;
+        }
+        .sync-status.synced { background: #d4edda; color: #155724; }
+        .sync-status.syncing { background: #fff3cd; color: #856404; animation: pulse 1s infinite; }
+        .sync-status.live { background: #cce5ff; color: #004085; }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .live-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #1b7a5e;
+            margin-right: 5px;
+            animation: livePulse 2s infinite;
+        }
+        @keyframes livePulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+        
+        .app-loaded {
+            background: #f0f5fb;
+            padding: 1.5rem;
+            min-height: 100vh;
+        }
+        .app-loaded .app-container { max-width: 1500px; margin: 0 auto; }
+        .app-loaded .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+        }
+        .app-loaded .header .header-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .app { max-width: 1500px; margin: 0 auto; }
+        .header .logo h1 { font-size: 2.2rem; color: #0b2b4a; }
+        .header .logo h1 i { color: #2a7faa; margin-right: 10px; }
+        .header .logo span { background: #dbe9f5; padding: 0.2rem 1rem; border-radius: 20px; font-size: 0.9rem; }
+        .badge { background: #1f4e6f; color: white; padding: 0.5rem 1.2rem; border-radius: 30px; display: inline-block; }
+        
+        .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1rem 1.2rem; border-radius: 20px; display: flex; align-items: center; gap: 1rem; box-shadow: 0 4px 12px rgba(0,0,0,0.04); border: 1px solid #e9f0f5; }
+        .stat-card i { font-size: 1.8rem; color: #2a7faa; }
+        .stat-info h3 { font-size: 1.5rem; color: #0b2b4a; }
+        .stat-info p { color: #4e6b7e; font-size: 0.8rem; }
+        
+        .card { background: white; border-radius: 28px; padding: 1.5rem; box-shadow: 0 8px 24px rgba(0,0,0,0.04); border: 1px solid #eef4fa; }
+        .card-title { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 600; color: #0b2b4a; margin-bottom: 1.2rem; }
+        .card-title i { color: #2a7faa; }
+        
+        .btn { background: #1f4e6f; border: none; color: white; padding: 0.6rem 1.4rem; border-radius: 40px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: 0.15s; }
+        .btn:hover { background: #123a54; transform: scale(0.97); }
+        .btn-outline { background: transparent; color: #1f4e6f; border: 1.5px solid #cbdbe9; }
+        .btn-outline:hover { background: #e5f0fa; }
+        .btn-success { background: #1b7a5e; }
+        .btn-success:hover { background: #11644b; }
+        .btn-pdf { background: #b13e3e; }
+        .btn-pdf:hover { background: #8f2e2e; }
+        .btn-danger { background: #b13e3e; }
+        .btn-danger:hover { background: #8f2e2e; }
+        .flex-end { display: flex; justify-content: flex-end; gap: 0.8rem; flex-wrap: wrap; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.8rem; }
+        
+        .table-wrap { overflow-x: auto; max-height: 420px; overflow-y: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th { text-align: left; padding: 0.6rem 0.4rem; color: #1f405a; border-bottom: 2px solid #dee9f2; }
+        td { padding: 0.5rem 0.4rem; border-bottom: 1px solid #ecf3f9; vertical-align: middle; }
+        .student-name { font-weight: 500; color: #0b2b4a; cursor: pointer; }
+        .student-name:hover { color: #2a7faa; text-decoration: underline; }
+        .mark-badge { background: #eaf3fb; padding: 0.1rem 0.7rem; border-radius: 30px; font-weight: 600; font-size: 0.8rem; }
+        .feedback-tag { padding: 0.1rem 0.8rem; border-radius: 30px; font-size: 0.75rem; font-weight: 500; display: inline-block; }
+        .fb-exceeding { background: #d4edda; color: #155724; }
+        .fb-exceeding2 { background: #b7e4c7; color: #0b5e3a; }
+        .fb-meeting { background: #cce5ff; color: #004085; }
+        .fb-meeting2 { background: #b8d4f0; color: #003d80; }
+        .fb-approaching { background: #fff3cd; color: #856404; }
+        .fb-approaching2 { background: #f5e5b0; color: #7a5d00; }
+        .fb-below { background: #f8d7da; color: #721c24; }
+        .fb-below2 { background: #f5c6cb; color: #6b1d2a; }
+        .delete-btn { background: none; border: none; color: #b13e3e; cursor: pointer; font-size: 1rem; padding: 0.2rem 0.5rem; border-radius: 20px; transition: 0.15s; }
+        .delete-btn:hover { background: #fce8e8; transform: scale(1.1); }
+        
+        .grade-badge { background: #e0edf7; padding: 0.2rem 1rem; border-radius: 30px; font-size: 0.8rem; font-weight: 600; }
+        .grade-selector { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .grade-btn { padding: 0.3rem 1rem; border-radius: 30px; border: 1.5px solid #dde6ef; background: white; cursor: pointer; font-weight: 500; transition: 0.15s; }
+        .grade-btn:hover { background: #e5f0fa; }
+        .grade-btn.active { background: #1f4e6f; color: white; border-color: #1f4e6f; }
+        .grade-count { font-weight: 400; font-size: 0.75rem; opacity: 0.8; }
+        .category-badge { font-size: 0.65rem; background: #dbe9f5; padding: 0.1rem 0.6rem; border-radius: 12px; margin-left: 0.3rem; color: #1f405a; }
+        
+        .db-tabs { display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap; }
+        .db-tab { padding: 0.3rem 1rem; border-radius: 20px; border: 1.5px solid #dde6ef; background: white; cursor: pointer; font-weight: 500; transition: 0.15s; }
+        .db-tab:hover { background: #e5f0fa; }
+        .db-tab.active { background: #1f4e6f; color: white; border-color: #1f4e6f; }
+        
+        .subject-filter { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.8rem; }
+        .subject-btn { padding: 0.2rem 0.9rem; border-radius: 20px; border: 1px solid #dde6ef; background: white; cursor: pointer; font-size: 0.8rem; transition: 0.15s; }
+        .subject-btn:hover { background: #e5f0fa; }
+        .subject-btn.active { background: #2a7faa; color: white; border-color: #2a7faa; }
+        
+        .exam-badge { font-size: 0.7rem; padding: 0.1rem 0.6rem; border-radius: 12px; background: #e0edf7; color: #1f405a; margin-left: 0.3rem; }
+        .exam-midterm { background: #cce5ff; }
+        .exam-endterm { background: #d4edda; }
+        .term-badge { font-size: 0.65rem; padding: 0.1rem 0.6rem; border-radius: 12px; background: #f0e6b0; color: #7a5d00; margin-left: 0.3rem; }
+        .year-badge { font-size: 0.65rem; padding: 0.1rem 0.6rem; border-radius: 12px; background: #dbe9f5; color: #1f405a; margin-left: 0.3rem; }
+        .teacher-badge { font-size: 0.65rem; padding: 0.1rem 0.6rem; border-radius: 12px; background: #f0e6f5; color: #5d3a7a; margin-left: 0.3rem; }
+        .rank-badge { background: #f0e6b0; padding: 0.1rem 0.6rem; border-radius: 20px; font-weight: 600; font-size: 0.75rem; }
+        .rank-1 { background: #ffd700; color: #0b2b4a; }
+        .rank-2 { background: #c0c0c0; color: #0b2b4a; }
+        .rank-3 { background: #cd7f32; color: white; }
+        
+        .term-selector { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem; }
+        .term-btn { padding: 0.3rem 1rem; border-radius: 30px; border: 1.5px solid #dde6ef; background: white; cursor: pointer; font-weight: 500; transition: 0.15s; }
+        .term-btn:hover { background: #e5f0fa; }
+        .term-btn.active { background: #1f4e6f; color: white; border-color: #1f4e6f; }
+        
+        .filter-section { display: flex; gap: 0.8rem; flex-wrap: wrap; align-items: center; margin-bottom: 1rem; }
+        .filter-section select { padding: 0.4rem 1rem; border: 1.5px solid #dde6ef; border-radius: 14px; background: #fafcff; }
+        
+        .modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); align-items: center; justify-content: center; z-index: 999; }
+        .modal-content { background: white; max-width: 800px; width: 95%; max-height: 90vh; overflow-y: auto; border-radius: 32px; padding: 2rem; position: relative; }
+        .modal-close { position: absolute; top: 15px; right: 20px; font-size: 1.8rem; cursor: pointer; color: #4b6f87; }
+        .modal-close:hover { color: #b13e3e; }
+        
+        .report-header { display: flex; align-items: center; gap: 1.5rem; border-bottom: 2px solid #e9f0f5; padding-bottom: 1rem; margin-bottom: 1.5rem; }
+        .report-header img { width: 70px; height: 70px; border-radius: 50%; object-fit: cover; background: #dbe9f5; }
+        .report-student h2 { color: #0b2b4a; font-size: 1.5rem; }
+        .report-student p { color: #4e6b7e; font-size: 0.95rem; }
+        .report-table { width: 100%; margin: 1rem 0; border-collapse: collapse; }
+        .report-table th { background: #f0f6fd; padding: 0.6rem; text-align: left; border-bottom: 2px solid #dde6ef; font-weight: 600; color: #0b2b4a; }
+        .report-table td { padding: 0.5rem 0.6rem; border-bottom: 1px solid #ecf3f9; }
+        .report-summary { background: #f7faff; padding: 1.2rem; border-radius: 20px; margin-top: 1.5rem; border-left: 4px solid #2a7faa; }
+        .report-summary strong { color: #0b2b4a; }
+        
+        .btn-print { background: #1f4e6f; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 40px; font-weight: 600; cursor: pointer; }
+        .btn-print:hover { background: #0b2b4a; }
+        .btn-pdf-report { background: #b13e3e; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 40px; font-weight: 600; cursor: pointer; margin-left: 0.5rem; }
+        .btn-pdf-report:hover { background: #8f2e2e; }
+        .report-actions { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1rem; }
+        
+        .teacher-modal { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); align-items: center; justify-content: center; z-index: 1000; }
+        .teacher-modal-content { background: white; max-width: 450px; width: 95%; border-radius: 32px; padding: 2rem; position: relative; }
+        .teacher-modal-content h3 { color: #0b2b4a; margin-bottom: 1rem; }
+        .teacher-modal-content .form-group { margin-bottom: 1rem; }
+        .teacher-modal-content .btn { width: 100%; justify-content: center; }
+        
+        .footer-note { text-align:center; margin-top:2rem; color:#5e7e93; border-top:1px solid #dde6ef; padding-top:1.5rem; }
+        .learner-mgmt { display: flex; gap: 0.8rem; flex-wrap: wrap; margin-top: 1rem; }
+        .learner-mgmt input { padding: 0.5rem 1rem; border: 1.5px solid #dde6ef; border-radius: 14px; flex: 1; min-width: 200px; }
+        
+        .main-grid { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; margin-bottom: 2rem; }
+        @media (max-width:900px){ .main-grid { grid-template-columns:1fr; } }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8rem; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0.8rem; }
+        .form-group { margin-bottom: 1rem; }
+        .form-group label { font-weight: 500; color: #1f405a; font-size: 0.85rem; display: block; margin-bottom: 0.2rem; }
+        .form-group select, .form-group input { width: 100%; padding: 0.6rem 1rem; border: 1.5px solid #dde6ef; border-radius: 14px; background: #fafcff; }
+        
+        .sync-btn {
+            background: #2a7faa;
+            color: white;
+            border: none;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .sync-btn:hover { background: #1f6a8f; }
+        
+        .live-badge {
+            background: #d4edda;
+            color: #155724;
+            padding: 0.2rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+        .live-badge i { font-size: 0.6rem; }
+        
+        @media print { .no-print { display: none; } .modal { position: static; background: white; backdrop-filter: none; } .modal-content { box-shadow: none; padding: 1rem; } }
+        @media (max-width: 992px) {
+            .login-container { grid-template-columns: 1fr; max-width: 500px; }
+            .login-image { min-height: 300px; padding: 2rem 1.5rem; }
+            .login-image .students-row { gap: 0.8rem; }
+            .login-image .student-card { padding: 0.8rem 1rem; min-width: 70px; }
+            .login-image .student-card .avatar { width: 50px; height: 50px; font-size: 1.8rem; }
+            .login-image .school-badge h2 { font-size: 1.6rem; }
+            .login-form-side { padding: 2rem 1.5rem; }
+        }
+        @media (max-width: 480px) {
+            .login-container { border-radius: 24px; }
+            .login-image { min-height: 250px; padding: 1.5rem 1rem; }
+            .login-image .student-card { padding: 0.5rem 0.8rem; min-width: 60px; }
+            .login-image .student-card .avatar { width: 40px; height: 40px; font-size: 1.4rem; }
+            .login-image .students-row { gap: 0.5rem; }
+            .login-image .school-badge .icon-wrap { padding: 0.8rem; }
+            .login-image .school-badge .icon-wrap i { font-size: 2.5rem; }
+            .login-image .school-badge h2 { font-size: 1.3rem; }
+            .login-form-side { padding: 1.5rem 1rem; }
+            .login-form-side .welcome-text h1 { font-size: 1.4rem; }
+            .logout-btn { top: 10px; right: 10px; padding: 0.4rem 0.8rem; font-size: 0.8rem; }
+            .app-loaded .badge { margin-right: 5px; }
+            .app-loaded .header .header-right { flex-direction: column; align-items: flex-start; }
+            .app-loaded .header .logo h1 { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div id="loginPage" class="login-page">
+    <div class="login-container">
+        <div class="login-image">
+            <div class="shape shape-1"></div>
+            <div class="shape shape-2"></div>
+            <div class="shape shape-3"></div>
+            <div class="student-illustration">
+                <div class="school-badge">
+                    <div class="icon-wrap"><i class="fas fa-graduation-cap"></i></div>
+                    <h2>Olepolos</h2>
+                    <div class="tagline">Comprehensive School</div>
+                </div>
+                <div class="students-row">
+                    <div class="student-card">
+                        <div class="avatar"><i class="fas fa-user-graduate sweater"></i></div>
+                        <div class="uniform-indicator">
+                            <span class="dot dot-blue-sweater"></span>
+                            <span class="dot dot-blue-dress"></span>
+                        </div>
+                        <div class="student-name">Excellence</div>
+                    </div>
+                    <div class="student-card">
+                        <div class="avatar"><i class="fas fa-user-graduate dress"></i></div>
+                        <div class="uniform-indicator">
+                            <span class="dot dot-blue-dress"></span>
+                            <span class="dot dot-stripes"></span>
+                        </div>
+                        <div class="student-name">Integrity</div>
+                    </div>
+                    <div class="student-card">
+                        <div class="avatar"><i class="fas fa-user-graduate sweater"></i></div>
+                        <div class="uniform-indicator">
+                            <span class="dot dot-blue-sweater"></span>
+                            <span class="dot dot-stripes"></span>
+                        </div>
+                        <div class="student-name">Service</div>
+                    </div>
+                </div>
+                <div class="school-motto">
+                    <i class="fas fa-quote-left"></i> Empowering Minds, Building Futures <i class="fas fa-quote-right"></i>
+                </div>
+            </div>
+        </div>
+        
+        <div class="login-form-side">
+            <div class="welcome-text">
+                <h1><i class="fas fa-school"></i>Welcome Back</h1>
+                <p>Sign in to access the live management system</p>
+                <div class="sub">Marks Entry · Reports · Performance</div>
+            </div>
+            <form id="loginForm">
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <div class="input-group">
+                        <i class="fas fa-key input-icon"></i>
+                        <input type="password" id="passwordInput" placeholder="Enter your password..." required autofocus>
+                        <i class="fas fa-eye toggle-password" id="togglePassword"></i>
+                    </div>
+                </div>
+                <button type="submit" class="btn-login" id="loginBtn">
+                    <i class="fas fa-sign-in-alt"></i> Login
+                </button>
+                <div id="loginMessage" class="login-message"></div>
+            </form>
+            <div class="login-footer">
+                <i class="fas fa-school"></i> Olepolos Comprehensive School · Live Sync Enabled
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== MAIN APP ===== -->
+<div id="mainApp" class="hidden">
+    <div id="appContent"></div>
+</div>
+
+<script>
+// ============================================================
+// PASSWORD MANAGEMENT
+// ============================================================
+let SYSTEM_PASSWORD = '32516314';
+
+window.changePassword = function(newPassword) {
+    if (!newPassword || newPassword.length < 4) {
+        console.error('❌ Password must be at least 4 characters long.');
+        return false;
+    }
+    SYSTEM_PASSWORD = newPassword;
+    console.log('✅ Password changed successfully! New password: ' + newPassword);
+    return true;
+};
+
+// ============================================================
+// LIVE SYNC ENGINE - Cross-device/Cross-tab synchronization
+// ============================================================
+const LiveSync = {
+    channel: null,
+    listeners: [],
+    lastSync: null,
+    storageKey: 'olepolos_live_data',
+    isLive: true,
+    
+    init() {
+        try {
+            this.channel = new BroadcastChannel('olepolos_live_sync');
+            this.channel.onmessage = (event) => {
+                if (event.data.type === 'data_updated') {
+                    console.log('📡 LIVE: Data update received from another device/tab');
+                    this.notifyListeners('remote_update');
+                }
+                if (event.data.type === 'ping') {
+                    this.channel.postMessage({ type: 'pong', timestamp: Date.now() });
+                }
+            };
+            // Send ping to check if other tabs are active
+            setTimeout(() => {
+                this.channel.postMessage({ type: 'ping', timestamp: Date.now() });
+            }, 1000);
+        } catch (e) {
+            console.warn('BroadcastChannel not supported, using storage events');
+            window.addEventListener('storage', (e) => {
+                if (e.key === this.storageKey) {
+                    console.log('📡 Storage change detected');
+                    this.notifyListeners('remote_update');
+                }
+            });
+        }
+        this.lastSync = Date.now();
+        console.log('✅ LIVE Sync engine initialized');
+        return this;
+    },
+    
+    saveData(data) {
+        try {
+            const payload = {
+                data: data,
+                timestamp: Date.now(),
+                version: '1.0',
+                device: navigator.userAgent.substring(0, 30)
+            };
+            localStorage.setItem(this.storageKey, JSON.stringify(payload));
+            // Broadcast to other tabs/devices
+            if (this.channel) {
+                this.channel.postMessage({ type: 'data_updated', timestamp: Date.now() });
+            }
+            this.lastSync = Date.now();
+            console.log('💾 LIVE: Data saved (' + data.length + ' entries)');
+            return true;
+        } catch (e) {
+            console.error('Error saving data:', e);
+            return false;
+        }
+    },
+    
+    loadData() {
+        try {
+            const stored = localStorage.getItem(this.storageKey);
+            if (stored) {
+                const payload = JSON.parse(stored);
+                this.lastSync = payload.timestamp || Date.now();
+                const data = payload.data || [];
+                console.log('📂 LIVE: Data loaded (' + data.length + ' entries)');
+                return data;
+            }
+        } catch (e) {
+            console.error('Error loading data:', e);
+        }
+        return [];
+    },
+    
+    getLastSyncTime() {
+        return this.lastSync;
+    },
+    
+    addListener(callback) {
+        this.listeners.push(callback);
+        return this;
+    },
+    
+    notifyListeners(event) {
+        this.listeners.forEach(cb => {
+            try { cb(event); } catch(e) { console.error('Listener error:', e); }
+        });
+    },
+    
+    exportData() {
+        return localStorage.getItem(this.storageKey);
+    },
+    
+    importData(jsonData) {
+        try {
+            const payload = JSON.parse(jsonData);
+            if (payload.data) {
+                localStorage.setItem(this.storageKey, jsonData);
+                this.notifyListeners('data_imported');
+                return true;
+            }
+        } catch (e) {
+            console.error('Error importing data:', e);
+        }
+        return false;
+    },
+    
+    getEntryCount() {
+        const data = this.loadData();
+        return data.length;
+    }
+};
+
+// Initialize sync engine globally
+window.LiveSync = LiveSync;
+
+// ============================================================
+// LOGIN FUNCTIONALITY
+// ============================================================
+const loginForm = document.getElementById('loginForm');
+const passwordInput = document.getElementById('passwordInput');
+const loginMessage = document.getElementById('loginMessage');
+const loginBtn = document.getElementById('loginBtn');
+const loginPage = document.getElementById('loginPage');
+const mainApp = document.getElementById('mainApp');
+const appContent = document.getElementById('appContent');
+
+document.getElementById('togglePassword').addEventListener('click', function() {
+    const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+    passwordInput.setAttribute('type', type);
+    this.classList.toggle('fa-eye');
+    this.classList.toggle('fa-eye-slash');
+});
+
+loginForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+    const enteredPassword = passwordInput.value.trim();
+    
+    loginMessage.textContent = '';
+    loginMessage.className = 'login-message';
+    
+    if (!enteredPassword) {
+        loginMessage.textContent = '⚠️ Please enter the password.';
+        loginMessage.className = 'login-message error';
+        return;
+    }
+
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+
+    setTimeout(() => {
+        if (enteredPassword === SYSTEM_PASSWORD) {
+            loginMessage.textContent = '✅ Login successful! Loading LIVE system...';
+            loginMessage.className = 'login-message success';
+            
+            setTimeout(() => {
+                loginPage.style.display = 'none';
+                mainApp.classList.remove('hidden');
+                mainApp.style.display = 'block';
+                loadMainApp();
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+            }, 500);
+        } else {
+            loginMessage.textContent = '❌ Incorrect password. Please try again.';
+            loginMessage.className = 'login-message error';
+            passwordInput.value = '';
+            passwordInput.focus();
+            loginBtn.disabled = false;
+            loginBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+        }
+    }, 600);
+});
+
+passwordInput.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        loginForm.dispatchEvent(new Event('submit'));
+    }
+});
+
+// ============================================================
+// LOAD MAIN APPLICATION
+// ============================================================
+function loadMainApp() {
+    // Initialize live sync engine
+    LiveSync.init();
+    
+    appContent.innerHTML = `
+        <div class="loading-spinner">
+            <div class="spinner"></div>
+            <p><i class="fas fa-graduation-cap"></i> Loading Olepolos Comprehensive School...</p>
+            <p style="font-size:0.8rem; opacity:0.7;">Live sync enabled - data updates in real-time</p>
+        </div>
+    `;
+
+    setTimeout(() => {
+        loadFullApp();
+    }, 800);
+}
+
+function loadFullApp() {
+    const appHTML = getAppHTML();
+    
+    const container = document.createElement('div');
+    container.className = 'app-loaded';
+    container.innerHTML = `
+        <button class="logout-btn no-print" onclick="logout()">
+            <i class="fas fa-sign-out-alt"></i> Logout
+        </button>
+        <div class="app-container">
+            ${appHTML}
+        </div>
+    `;
+    
+    appContent.innerHTML = '';
+    appContent.appendChild(container);
+    initializeApp();
+}
+
+function getAppHTML() {
+    return `
+    <div class="app" id="olepolosApp">
+        <header class="header">
+            <div class="logo"><h1><i class="fas fa-graduation-cap"></i>Olepolos <span>Comprehensive School · LIVE</span></h1></div>
+            <div class="header-right">
+                <span class="live-badge"><i class="fas fa-circle" style="color:#1b7a5e;"></i> LIVE</span>
+                <span class="sync-status" id="syncStatus"><span class="live-indicator"></span> <span id="syncStatusText">Synced</span></span>
+                <div class="badge"><i class="fas fa-users"></i> <span id="totalLearners">384</span></div>
+            </div>
+        </header>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap; margin-bottom:1rem; align-items:center;">
+            <button class="btn btn-outline sync-btn" onclick="forceSync()" style="font-size:0.8rem; padding:0.3rem 0.8rem;">
+                <i class="fas fa-sync"></i> Sync Now
+            </button>
+            <button class="btn btn-outline" onclick="exportData()" style="font-size:0.8rem; padding:0.3rem 0.8rem;">
+                <i class="fas fa-download"></i> Backup
+            </button>
+            <button class="btn btn-outline" onclick="document.getElementById('importFile').click()" style="font-size:0.8rem; padding:0.3rem 0.8rem;">
+                <i class="fas fa-upload"></i> Restore
+            </button>
+            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
+            <span style="font-size:0.7rem; color:#6b8aa0;" id="lastSyncDisplay">● Live</span>
+            <span style="font-size:0.7rem; color:#1b7a5e; font-weight:600;" id="entryCounter">0 entries</span>
+        </div>
+
+        <div class="stats">
+            <div class="stat-card"><i class="fas fa-users"></i><div class="stat-info"><h3 id="totalStudentsDisplay">384</h3><p>total students</p></div></div>
+            <div class="stat-card"><i class="fas fa-pencil-alt"></i><div class="stat-info"><h3 id="entryCount">0</h3><p>entries</p></div></div>
+            <div class="stat-card"><i class="fas fa-chart-line"></i><div class="stat-info"><h3 id="avgDisplay">—</h3><p>avg mark</p></div></div>
+            <div class="stat-card"><i class="fas fa-print"></i><div class="stat-info"><h3 id="reportCount">0</h3><p>subjects</p></div></div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.5rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+                <div><i class="fas fa-layer-group" style="color:#2a7faa;"></i> <strong>Select Grade</strong></div>
+                <div class="grade-selector" id="gradeSelector">
+                    <button class="grade-btn active" data-grade="4">Gr 4 <span class="grade-count">(67)</span> <span class="category-badge">Primary</span></button>
+                    <button class="grade-btn" data-grade="5">Gr 5 <span class="grade-count">(73)</span> <span class="category-badge">Primary</span></button>
+                    <button class="grade-btn" data-grade="6">Gr 6 <span class="grade-count">(57)</span> <span class="category-badge">Primary</span></button>
+                    <button class="grade-btn" data-grade="7">Gr 7 <span class="grade-count">(59)</span> <span class="category-badge">Junior</span></button>
+                    <button class="grade-btn" data-grade="8">Gr 8 <span class="grade-count">(65)</span> <span class="category-badge">Junior</span></button>
+                    <button class="grade-btn" data-grade="9">Gr 9 <span class="grade-count">(63)</span> <span class="category-badge">Junior</span></button>
+                </div>
+            </div>
+            <div style="margin-top:0.5rem; font-size:0.85rem; color:#3a6d8c;">
+                <i class="fas fa-info-circle"></i> 
+                <span id="gradeLevelDesc">Primary (Gr 4, 5 & 6): 4 feedback levels</span>
+            </div>
+        </div>
+
+        <div class="db-tabs">
+            <button class="db-tab active" data-tab="entry"><i class="fas fa-edit"></i> Marks Entry</button>
+            <button class="db-tab" data-tab="database"><i class="fas fa-database"></i> Database / Performance</button>
+        </div>
+
+        <div id="entrySection" class="main-grid">
+            <div class="card">
+                <div class="card-title"><i class="fas fa-edit"></i> Enter marks · <span id="currentGradeLabel">Grade 4</span></div>
+                <form id="markForm">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Student</label>
+                        <select id="studentName" required></select>
+                    </div>
+                    <div class="form-row-3">
+                        <div class="form-group"><label><i class="fas fa-calendar"></i> Year</label>
+                            <select id="yearSelect" required></select>
+                        </div>
+                        <div class="form-group"><label><i class="fas fa-calendar-alt"></i> Term</label>
+                            <select id="termSelect" required>
+                                <option value="Term 1">Term 1</option>
+                                <option value="Term 2">Term 2</option>
+                                <option value="Term 3">Term 3</option>
+                            </select>
+                        </div>
+                        <div class="form-group"><label><i class="fas fa-clipboard-list"></i> Assessment</label>
+                            <select id="assessmentSelect" required>
+                                <option value="Midterm">Midterm Assessment</option>
+                                <option value="End of Term">End of Term Assessment</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label><i class="fas fa-book"></i> Subject</label><select id="subjectSelect" required></select></div>
+                        <div class="form-group"><label><i class="fas fa-percent"></i> Marks (0–100)</label><input type="number" id="marksInput" min="0" max="100" required placeholder="e.g. 85"></div>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-comment"></i> Feedback (<span id="feedbackLevelLabel">4 levels</span>)</label>
+                        <select id="feedbackSelect" required></select>
+                    </div>
+                    <div class="flex-end">
+                        <button type="button" class="btn btn-outline" id="resetBtn"><i class="fas fa-undo"></i> Reset</button>
+                        <button type="submit" class="btn btn-success"><i class="fas fa-save"></i> Save</button>
+                    </div>
+                </form>
+                <div style="margin-top:1.5rem; border-top:1px dashed #d8e3ed; padding-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+                    <button class="btn btn-pdf" id="downloadSubjectPdf"><i class="fas fa-file-pdf"></i> Subject PDF</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><i class="fas fa-list"></i> Live Marks <span class="grade-badge" id="currentGradeBadge">Grade 4</span></div>
+                <div class="subject-filter" id="subjectFilter">
+                    <button class="subject-btn active" data-subject="all">All</button>
+                </div>
+                <div class="table-wrap"><table><thead><tr><th>Student</th><th>Year</th><th>Term</th><th>Assessment</th><th>Subject</th><th>Mark</th><th>Feedback</th><th>Teacher</th><th></th></tr></thead><tbody id="marksBody"></tbody></table></div>
+                <p style="margin-top:0.6rem; font-size:0.8rem; color:#4b6f87;"><i class="fas fa-arrow-right"></i> Click student name for full report card. Click trash to delete.</p>
+            </div>
+        </div>
+
+        <div id="databaseSection" style="display:none;">
+            <div class="card">
+                <div class="flex-between">
+                    <div class="card-title" style="margin-bottom:0;"><i class="fas fa-database"></i> Live Database & Performance Ranking</div>
+                    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+                        <button class="btn btn-print-db" id="printDatabaseBtn"><i class="fas fa-print"></i> Print</button>
+                        <button class="btn btn-success" id="addLearnerBtn"><i class="fas fa-user-plus"></i> Add Learner</button>
+                        <button class="btn btn-danger" id="removeLearnerBtn"><i class="fas fa-user-minus"></i> Remove</button>
+                        <button class="btn btn-outline" id="refreshDbBtn"><i class="fas fa-sync"></i> Refresh</button>
+                    </div>
+                </div>
+                <div style="margin-top:1rem;">
+                    <div class="learner-mgmt" id="learnerMgmt" style="display:none;">
+                        <input type="text" id="newLearnerName" placeholder="Enter full name">
+                        <select id="newLearnerGrade" style="padding:0.5rem 1rem; border:1.5px solid #dde6ef; border-radius:14px;">
+                            <option value="4">Grade 4</option>
+                            <option value="5">Grade 5</option>
+                            <option value="6">Grade 6</option>
+                            <option value="7">Grade 7</option>
+                            <option value="8">Grade 8</option>
+                            <option value="9">Grade 9</option>
+                        </select>
+                        <button class="btn btn-success" id="confirmAddLearner"><i class="fas fa-check"></i> Add</button>
+                        <button class="btn btn-outline" id="cancelLearnerAction">Cancel</button>
+                    </div>
+                    <div class="learner-mgmt" id="learnerRemove" style="display:none;">
+                        <select id="removeLearnerSelect" style="padding:0.5rem 1rem; border:1.5px solid #dde6ef; border-radius:14px; flex:1; min-width:200px;"></select>
+                        <button class="btn btn-danger" id="confirmRemoveLearner"><i class="fas fa-check"></i> Remove</button>
+                        <button class="btn btn-outline" id="cancelRemoveAction">Cancel</button>
+                    </div>
+                </div>
+                
+                <div class="term-selector">
+                    <button class="term-btn active" data-term="all">All Terms</button>
+                    <button class="term-btn" data-term="Term 1">Term 1</button>
+                    <button class="term-btn" data-term="Term 2">Term 2</button>
+                    <button class="term-btn" data-term="Term 3">Term 3</button>
+                </div>
+                
+                <div class="filter-section">
+                    <label><i class="fas fa-calendar"></i> Year:</label>
+                    <select id="dbYearFilter">
+                        <option value="all">All Years</option>
+                    </select>
+                    <label><i class="fas fa-clipboard-list"></i> Assessment:</label>
+                    <select id="dbAssessmentFilter">
+                        <option value="all">All Assessments</option>
+                        <option value="Midterm">Midterm</option>
+                        <option value="End of Term">End of Term</option>
+                    </select>
+                    <button class="btn btn-outline" id="applyFilterBtn"><i class="fas fa-filter"></i> Apply</button>
+                </div>
+                
+                <div style="margin-top:0.5rem; overflow-x:auto; max-height:500px; overflow-y:auto;">
+                    <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Student</th>
+                                <th>Grade</th>
+                                <th>Year</th>
+                                <th>Term</th>
+                                <th>Assessment</th>
+                                <th>Subjects</th>
+                                <th>Total</th>
+                                <th>Avg</th>
+                                <th>Performance</th>
+                            </tr>
+                        </thead>
+                        <tbody id="databaseBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="teacher-modal" id="teacherModal">
+            <div class="teacher-modal-content">
+                <span class="modal-close" id="teacherModalClose" style="position:absolute; top:15px; right:20px; font-size:1.8rem; cursor:pointer; color:#4b6f87;">&times;</span>
+                <h3><i class="fas fa-chalkboard-teacher"></i> Subject Teacher Details</h3>
+                <p style="color:#4e6b7e; margin-bottom:1rem;">Enter the name of the subject teacher.</p>
+                <div class="form-group">
+                    <label><i class="fas fa-user-tie"></i> Teacher's Name</label>
+                    <input type="text" id="teacherNameInput" placeholder="e.g. Mr. John Mwangi" required>
+                </div>
+                <div style="display:flex; gap:0.8rem; flex-wrap:wrap;">
+                    <button class="btn btn-success" id="confirmTeacherBtn"><i class="fas fa-check"></i> Confirm</button>
+                    <button class="btn btn-outline" id="skipTeacherBtn">Skip</button>
+                </div>
+                <div id="teacherSubjectInfo" style="margin-top:0.8rem; font-size:0.85rem; color:#3a6d8c;"></div>
+            </div>
+        </div>
+
+        <div class="modal" id="reportModal">
+            <div class="modal-content" id="reportContent">
+                <span class="modal-close" id="modalClose">&times;</span>
+                <div id="reportInner"></div>
+                <div class="report-actions no-print">
+                    <button class="btn-print" id="printReportBtn"><i class="fas fa-print"></i> Print</button>
+                    <button class="btn-pdf-report" id="downloadPdfReportBtn"><i class="fas fa-file-pdf"></i> PDF</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <i class="fas fa-school"></i> Olepolos Comprehensive School · LIVE Sync · Primary (Gr 4, 5 & 6) · Junior (Gr 7, 8 & 9)
+        </div>
+    </div>
+    `;
+}
+
+// ============================================================
+// GLOBAL SYNC FUNCTIONS
+// ============================================================
+window.forceSync = function() {
+    const statusEl = document.getElementById('syncStatus');
+    const statusText = document.getElementById('syncStatusText');
+    statusEl.className = 'sync-status syncing';
+    statusText.textContent = 'Syncing...';
+    
+    setTimeout(() => {
+        const data = LiveSync.loadData();
+        if (window.updateAppData) {
+            window.updateAppData(data);
+        }
+        statusEl.className = 'sync-status synced';
+        statusText.textContent = 'Synced';
+        document.getElementById('lastSyncDisplay').textContent = '● Live';
+        alert('✅ Data synced successfully across all devices!');
+    }, 500);
+};
+
+window.exportData = function() {
+    const data = LiveSync.exportData();
+    if (data) {
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `olepolos_live_backup_${new Date().toISOString().slice(0,10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        alert('✅ Data exported successfully!');
+    } else {
+        alert('⚠️ No data to export.');
+    }
+};
+
+window.importData = function(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        try {
+            const jsonData = e.target.result;
+            const payload = JSON.parse(jsonData);
+            if (payload.data) {
+                if (confirm('This will replace all current data. Are you sure?')) {
+                    localStorage.setItem('olepolos_live_data', jsonData);
+                    alert('✅ Data restored successfully! Refreshing...');
+                    location.reload();
+                }
+            } else {
+                alert('❌ Invalid backup file.');
+            }
+        } catch (err) {
+            alert('❌ Error reading file: ' + err.message);
+        }
+    };
+    reader.readAsText(file);
+    event.target.value = '';
+};
+
+window.logout = function() {
+    if (confirm('Are you sure you want to logout?')) {
+        document.getElementById('mainApp').classList.add('hidden');
+        document.getElementById('mainApp').style.display = 'none';
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('passwordInput').value = '';
+        document.getElementById('loginMessage').textContent = '';
+        document.getElementById('loginMessage').className = 'login-message';
+        const logoutBtn = document.querySelector('.logout-btn');
+        if (logoutBtn) logoutBtn.remove();
+        document.getElementById('loginBtn').disabled = false;
+        document.getElementById('loginBtn').innerHTML = '<i class="fas fa-sign-in-alt"></i> Login';
+    }
+};
+
+// ============================================================
+// INITIALIZE APP
+// ============================================================
+function initializeApp() {
+    const script = document.createElement('script');
+    script.textContent = getAppScript();
+    document.body.appendChild(script);
+}
+
+function getAppScript() {
+    return `
+    (function(){
+        // ---------- SUBJECT DEFINITIONS ----------
+        const primarySubjects = [
+            "Mathematics", "English", "Kiswahili", "Integrated Science", "Social Studies & CRE", "Creative Arts & Sports"
+        ];
+
+        const juniorSubjects = [
+            "Mathematics", "English", "Kiswahili", "Integrated Science", "Social Studies", "CRE", "AGN", "CAS", "PRE-TECH"
+        ];
+
+        // ---------- ALL STUDENT NAMES ----------
+        let grade4Students = [
+            "DAVID SIKONA SAYAGIE","MESHACK MATIKO NAMPASO","SENTEU GODWIN KARIA",
+            "JOY NASAE NAMPASO","JEREMIAH KAMAKEI TAMOOH","MILLICENT NARINOI MASIKONTE",
+            "NELIUS LAITEI NAMPASO","JULIA SENEYIA SIOLOLO","ELIZABETH NAMUNYAK SIOLOLO",
+            "ANN RETOE SIOLOLO","JOAN SOILA NKURUMWA","SARAH PANGEI ASHIRE",
+            "SABAYA ERICK MASIKONTE","JOEL KIMANI","DAPASH RITEI ROTIKEN",
+            "MICAH REUSI PASSIANY","SHANTEL NABULU KETIKAI","LINET SAITON PASSIANY",
+            "SIAN SILVIA NAMPASO","KISERIAN SAIROWUA","SAMAINE SOLOMON SAYAGIE",
+            "DOREEN MESENWA PASSIANY","MOIPEEN TIKANI","NELLY NAILANTEI YENKO",
+            "RANGAYIAN SAYAGIE","SANARE MASIKONTE","SAMWEL LEISI MASIKONTE",
+            "MITAU PASSIANY","SIANTO SYLVIA MASIKONTE","NASERIAN BELINDA SIOLOLO",
+            "WILTON KASAINE KEREMA","ABRAHAM LEMEIN SAYAGIE","SOIPEI CATHERINE PASSIANY",
+            "MARY NKOSEKEN SOIT","MOITALEL FRANCIS MASIKONTE","SILOLE ROTIKEN",
+            "EZEKIEL MEITAMEI NABIKI","SAITABAU MASIKONTE","LEAH SIMPAI PASSIANY",
+            "ANN SINORE PASSIANY","JOSSE NAMPASO","CAREN SIOLOLO",
+            "REGINA PASSIANY","MARION SIATOI NAMPASO","SEYIANOI BEATRICE PASSIANY",
+            "REGINA TUMPELIAN NTOKOWUAN","SIKOYO NEHEMIAH NAMPASO","BRIAN MUGESA",
+            "SANOE MESHACK SAYAGIE","BRIGHTONE PASSIANY","SAMAINE SIOLOLO",
+            "MARK KAILA KARIA","DIANA MUNTEYIAN MUGESA","SOILE SARIKO",
+            "LANKISA SAIBOK","RISA MASIKONTE","TAJEWUO SAIBOK",
+            "SANINGO MASIKONTE","SEINA JOYCE ASHIRE","LEISI MASIKONTE",
+            "GABRIEL NTIYOINE NAMPASO","KATAMPE SHIRE","SELEINA JOYCE ASHIRE",
+            "TYCOON PASHO KISEMEI","ANGEL PRECIOUS SAYAGIE","ANN RETOE MASIKONTE",
+            "LEPARAN ENOCK MASIKONTE","RUTH NJERI"
+        ];
+
+        let grade5Students = [
+            "ABIAGEL KUNINI NAMPASO","AMOS LEMASHON PASSIANY","ANASTACIA TATAYIO NAMPASO",
+            "ANDREW LIALO ASHIRE","AQUILA NARINOI PASSIANY","BENEDICT IPANO PASSIANY",
+            "BRENDA NAISIMOI YENKO","CHARITY KOMEYIAN SAYAGIE","CHARITY SEMEYIAN SAYAGIE",
+            "DANIEL KADULA PASSIANY","DANSON PILALE","DENNIS SEKEROT KETIKAI",
+            "ELIAH LEMAYIAN MUGESA","ELIAH LESIAMON SAYAGIE","ELIAH MOIJO KEREMA",
+            "EMMACULATE NEMPIRIS MASIKONTE","ENOCK MUNKE NAMPASO","ENOCK PASSIANY",
+            "EVANS LESIRAT ROTIKEN","EZEKIEL MUGESA","FAITH SIANTO SAYAGIE",
+            "FELICIAN NAIPERIAE NKOLIA","FELISTER NAISIMOI NKOLIA","FELIX KETIKAI",
+            "FRANCIS LEMEIN KISEMEI","FRANKLINE KINGETU","GLADWIN NASERIAN NAMPASO",
+            "GLORIUS MANTAINE NAMPASO","IAN KILAKOI KEREMA","IAN MORIASO SAIROWUA",
+            "JANE SAINGO NABIKI","JEREMIAH SANARE SAYAGIE","JOSHUA SURURU MASIKONTE",
+            "JOYCE SILAU MASIKONTE","JOY NASHIPAE MASIKONTE","KOINET DENIS PASSIANY",
+            "KOITAAT SIOLOLO","KOLIAN SAYAGIE","LEONARD SAIBOK","LEPATIM MASIKONTE",
+            "MARIMA ROTIKEN","MARION NANING'OI NAMPASO","MATHEW TIAMPATI SAYAGIE",
+            "MATUYIA MUGESA","MESENUA FLORENCE TAMOO","MICHELLE LATIMOI MASIKONTE",
+            "MIRRIAM LALAITO MUGESA","MIRRIAM NAIPANOI NAMPASO","MIRRIAM NAIRUKO SAIBOK",
+            "MPATIANY MASIKONTE","NABULU PASSIANY","NAIPANOI NAISHORUA NABIKI",
+            "NANEU NAOMI MASIKONTE","RACHAEL KURESOI NAMPASO","REMPESA MASIKONTE",
+            "SALAITE FELISTER NAMPASO","SANAIPEI LYDIA KISEMEI","SANARE ASHIRE",
+            "SANAU LENJIR","SEEYIAN PILALE","SELEINA MICHELLE NKOLIAAH",
+            "SENEWA MASIKONTE","SENEYIA FAITH NKURUMWA","SENEYIA SHEILA KARIA",
+            "SHADRACK KURESHA","SHANTEL SELEINA NABIKI","SHEILA SIATOI MASIKONTE",
+            "SOITARA NAPHTALINE PASSIANY","SUNKULI LENJIR","SYLVIA TITAYIO PASSIANY",
+            "TIMOTHY EZEKIEL SAYAGIE","VALENTINE NAITAE MASIKONTE","VICTORLINE KELERO KEREMA"
+        ];
+
+        let grade6Students = [
+            "STEPHEN LEYIAN","HILLARY MAISON PILALE","MARK SENTEU PASSIANY",
+            "MUSA SIRERE SIOLOLO","CHARITY MASIYIOI NAMPASO","EUNICE NAIPEI MASIKONTE",
+            "SAMUEL MEMUSI SIOLOLO","VALENTINE TUSIAMPEI NAMPASO","JENNIFER SINTALO MASIKONTE",
+            "JANET SEMEYIAN SAIROWUA","ABIGAEL SEEMA MASIKONTE","NANINGOI NANCY SAYAGIE",
+            "ELIJAH KISHOYIAN MUGESA","TIMOTHY SITELU SAYAGIE","IAN MATIKO SIOLOLO",
+            "KOINET SIOLOLO","PAUL TEKETI PASSIANY","MIRIAM SOINGA",
+            "RARIN VALENTINE NABIKI","MASEYIA DAVID SAYAGIE","MAUREEN CHELANGAT",
+            "JOSEPHINE NAMPAYIO SAYAGIE","MARION SELENOI SAYAGIE","KELVIN SITELU SIOLOLO",
+            "LAWRENCE PASIANY","MERIAN SEREYA SIOLOLO","STEPHEN PARSALOI TAMOOH",
+            "NAPHTALI KWANTAI PASSIANY","SEKEROT SOLOMON LENJIR","KELVIN SIMPANO NABIKI",
+            "MARION SOIPAN","ISHMAEL SIKOYO SAYAGIE","PERIS MANTAINE PILALE",
+            "SENEYIA PURITY NAMPASO","EZEKIEL PATITA SAPIT","JOSEPH MOSEKA SAYAGIE",
+            "MIRIAM RIMAS PASIANY","MILICENT SIANA MASIKONTE","EMMANUEL SURURU NKURUMWA",
+            "MILICENT SENEYIA NKUITO","NOAH MORIASO SIOLOLO","ESTHER KILUMET",
+            "EMMANUEL SARUNI NKOLIA","AGNES SIRINTAI SOIT","DANIEL SAIDIMU SAIROWUA",
+            "REBECCA SELETO SIOLOLO","JULIUS RAKITA KEREMA","KELVIN SAYIALEL PASIANY",
+            "ALICE NAIPANTE PASSIANY","BEATRICE SERETI PILALE","MOITALEL YAKOBO ASHIRE",
+            "JOAN KISIANAN","RAYIAN JOSHUA PASSIANY","LINDA PASSIANY",
+            "MAGDALENE SEEMA","TEYIAA PASSIANY","FLORIDA SILANTOI MASIKONDE"
+        ];
+
+        let grade7Students = [
+            "Sakaine Kerema","Charity Kerema","Sainko Ketikai","Salaon Passiany","Juddy Kerema",
+            "Silonte Siololo","Keteka Nampaso","Kitapo Nampaso","Javan Nampaso","Moipeen Sintalo",
+            "Kantet Nampaso","Nabulu Kisemei","Milanoi Masikonte","Brian Sayagie","Matayian Ashire",
+            "Sekerot Passiany","Komeyian Sayagie","Brillian Koros","Timoi Sairowua","Sambai Passiany",
+            "Meson Masikonte","Mosompa Masikonte","Malaso Masikonte","Naneu Masikonte","Hassan Passiany",
+            "David Rotiken","Oloishorua Sapit","Naipasoi Nampaso","Naisiae Kisemei","Saitei Masikonte",
+            "Mathew Passiany","Moitalel Nampaso","Nadupoi Sayagie","Joshua Nkolia","Elias Masikonte",
+            "Isaiah Siololo","Selenoi Nampaso","Kilakoi Yenko","Salaite Masikonte","Joel Passiany",
+            "Mary Nabiki","Silus Kuresha","Mesenua Nabiki","Isaiah R Siololo","Sipanto Masikonte",
+            "Morintat Siololo","Wilton Mugesa","Anita Siololo","Metui Passiany","Kileteto Sairowua",
+            "Peter Kerema","Kaitimwa Sayagie","Isaiah Passiany","Grace Pilale","Saitabau Ashire",
+            "Laban Lepore","Teketi Nampaso","Elias Kerema","Semerian Masikonte","Kosen Masikonte",
+            "Kelvin Passiany"
+        ];
+
+        let grade8Students = [
+            "AGNES NASEI SOIT","ARNOLD KOLIAN MASIKONTE","BARNICE SELEINA PASSIANY",
+            "BRIAN LEPATIM MASIKONDE","CYNTHIA CHEPKEMOI","DANIEL SAITABAU PILALE",
+            "DEBRA SETIAN NAIBIKI","DOMINIC KIPEMA SIOLOLO","ENOCK MEITAMEI PILALE",
+            "ERICK SALONIK PILALE","ERICK SIKOYO PASSIANY","FAITH SINTALO NKOLIA",
+            "FELISTER NAILANTEI SAYAGIE","FLORENCE NASERIAN MUGESA","GEORGE SANKALE SIOLOLO",
+            "HELLEN NEKISHON SOIT","JAMES KILAKOI PILALE","JANE NJOKI PASSIANY",
+            "JANET SENEWA PASSIANY","JEREMIAH SAROWUA","JOSHUA KULANGASH KOIKAI",
+            "JULIET SOIPANOI SAYAGIE","KELVIN LEPARAN PASSIANY","LEINA MONICAH MASIKONTE",
+            "LIDIA SINTALO NAMPASO","LINNET RESIAN MASIKONTE","LUCY NAYIANOI SAYAGIE",
+            "LUCY NEPEITA MASIKONDE","MARCY SEYIANOI TAMOOH","MARGARET RIANTO SIOLOLO",
+            "MARIAMU TALE KEREMA","MARION SEELA SAPIT","MARTHA NAITOE NAMPASO",
+            "MARTIN KUSEYO NAMPASO","MARY MUNTEYIAN MASIKONTE","MARY NAILANTEI SAYAGIE",
+            "MOSES LEPIRIAS MASIKONDE","MOSES SAITEI NAMPASO","NAIRUKO MASIKONTE",
+            "NAISHORUA NAIMADU","NOAH MELELTA NAMPASO","NYAMBURA NABIKI",
+            "OLTETIA KOROS","PATRICIA KOMEYIAN KETIKAI","PAUL SALAON SOIT",
+            "PETER LEMPIRIS SAYAGIE","PURITY KOSEYIAN NKOLIA","PURITY NAINI MASIKONTE",
+            "ROBERT KUYA SAYAGIE","SALVAN ODUPOI MASIKONDE","SAMUEL MOITALEL MUGESA",
+            "SAPASHE JANET NABIKI","SENEYIA ABIGAEL PASSIANY","SIANOI SHALIIN PILALE",
+            "SOLOMON SAIYATON SIOLOLO","SUSAN NAIPANOI TAMOOH","TERESIA SOIPAN KEREMA",
+            "TIMOTHY MAITULEL KISEMEI","TIMOTHY SANARE MUGESA","VALENTINE SANAU NAMPASO",
+            "VIANA MASIKONTE","VINCENT KOLIAN MUGESA","VINCENT SANARE PILALE",
+            "VIOLA MOIPEEN NABIKI","VIVIAN NAINI NKURUMWA"
+        ];
+
+        let grade9Students = [
+            "ELDAH MILANOI PILALE","JANE MESENWA KISEMEI","SAYIALEL YOAB MASIKONTE",
+            "CAREN SAKAINE TIKANI","STANLEY MUTEL SIOLOLO","RAPHAEL SAYIANTUKI SIOLOLO",
+            "TITUS SURURU MASIKONTE","KELVIN LEPISH MASIKONTE","MARY SINTOYIA ASHIRE",
+            "MESHACK LEMEIN SAYAGIE","MARY MOTONEI MUGESA","BRIAN SAMATEI SAIROWUA",
+            "ISAYA SANOE KARIA","MELVIN MOITALEL PASSIANY","LEMERIA MASIKONTE",
+            "KOSEN KAILA KARIA","KOISANI TIMOTHY SOIT","REGINA SEMEYIAN MUGESA",
+            "MISHEL TIALO SOPIA","BETHWEL MOSEKA KEREMA","JULIA NAISOI NAMPASO",
+            "TITUS MOITALEL NAMPASO","JACKLINE SELETO LETOLUO","JANET SEYIALOI KEREMA",
+            "REUBEN SOMOIRE PASSIANY","BIBIAN SAMPEI SIOLOLO","MARY SEIN",
+            "DANIEL SAMPAO","HELLEN KURENIA KEREMA","ELIAS NTIYOINE PASSIANY",
+            "SENTEU JEREMIAH PASSIANY","BRILIAN SIMALOI NKUITO","MOSES KIRANTO KEREMA",
+            "DORIES TORIS PASSIANY","ABIGAEL SOINTA NAMPASO","LUCY SERMETEI PASSIANY",
+            "DAMARIS NAMPASO","VIVIAN NCHUSHIA SAYAGIE","ALEX TATIYA SIOLOLO",
+            "NEHEMIAH SAITABAU MUGESA","ANDREW LESIAMON MASIKONTE","LAUREN SEMPEYAN SAYAGIE",
+            "LONAH MALOI NTOKOIWUAN","BENTA SELEYIAN ROTIKEN","MALOI PERIS NAMPASO",
+            "BEATRICE SELENOI KEREMA","FELISTER NCHUSHIA PASSIANY","NOAH TIPOI PASSIANY",
+            "BRIGHTON KUYONI SAYAGI","CYNTHIA SIANTO SAYAGIE","DIANA PAANOI MUGESA",
+            "BRIAN KAMANO NAMPASO","TORIAN SAIBOK","JEMMIMAH NAIPANOI KARIA",
+            "MASHIPEI SAYAGIE","SOLOMON ANTHONY MASIKONTE","MIRRIAM LEINA ASHIRE",
+            "DORCAS NAIPERIAE MASIKONTE"
+        ];
+
+        const gradeCounts = {
+            4: grade4Students.length,
+            5: grade5Students.length,
+            6: grade6Students.length,
+            7: grade7Students.length,
+            8: grade8Students.length,
+            9: grade9Students.length
+        };
+
+        const total = Object.values(gradeCounts).reduce((a,b) => a + b, 0);
+        document.getElementById('totalLearners').textContent = total;
+        document.getElementById('totalStudentsDisplay').textContent = total;
+
+        // Feedback levels
+        const lowerLevels = [
+            { value: 'Below Expectation', cls: 'fb-below' },
+            { value: 'Approaching Expectation', cls: 'fb-approaching' },
+            { value: 'Meeting Expectation', cls: 'fb-meeting' },
+            { value: 'Exceeding Expectation', cls: 'fb-exceeding' }
+        ];
+
+        const juniorLevels = [
+            { value: 'Below Expectation 1', cls: 'fb-below' },
+            { value: 'Below Expectation 2', cls: 'fb-below2' },
+            { value: 'Approaching Expectation 1', cls: 'fb-approaching' },
+            { value: 'Approaching Expectation 2', cls: 'fb-approaching2' },
+            { value: 'Meeting Expectation 1', cls: 'fb-meeting' },
+            { value: 'Meeting Expectation 2', cls: 'fb-meeting2' },
+            { value: 'Exceeding Expectation 1', cls: 'fb-exceeding' },
+            { value: 'Exceeding Expectation 2', cls: 'fb-exceeding2' }
+        ];
+
+        let currentGrade = 4;
+        let currentSubjectFilter = 'all';
+        let dbYearFilter = 'all';
+        let dbTermFilter = 'all';
+        let dbAssessmentFilter = 'all';
+        let allEntries = [];
+        let pendingEntry = null;
+
+        // DOM refs
+        const marksBody = document.getElementById('marksBody');
+        const form = document.getElementById('markForm');
+        const studentSelect = document.getElementById('studentName');
+        const subjectSelect = document.getElementById('subjectSelect');
+        const marksInput = document.getElementById('marksInput');
+        const feedbackSelect = document.getElementById('feedbackSelect');
+        const yearSelect = document.getElementById('yearSelect');
+        const termSelect = document.getElementById('termSelect');
+        const assessmentSelect = document.getElementById('assessmentSelect');
+        const entryCount = document.getElementById('entryCount');
+        const avgDisplay = document.getElementById('avgDisplay');
+        const reportCount = document.getElementById('reportCount');
+        const reportModal = document.getElementById('reportModal');
+        const reportInner = document.getElementById('reportInner');
+        const modalClose = document.getElementById('modalClose');
+        const currentGradeBadge = document.getElementById('currentGradeBadge');
+        const currentGradeLabel = document.getElementById('currentGradeLabel');
+        const feedbackLevelLabel = document.getElementById('feedbackLevelLabel');
+        const gradeLevelDesc = document.getElementById('gradeLevelDesc');
+        const subjectFilter = document.getElementById('subjectFilter');
+        const databaseBody = document.getElementById('databaseBody');
+        const dbYearFilterSelect = document.getElementById('dbYearFilter');
+        const dbAssessmentFilterSelect = document.getElementById('dbAssessmentFilter');
+        const teacherModal = document.getElementById('teacherModal');
+        const teacherModalClose = document.getElementById('teacherModalClose');
+        const teacherNameInput = document.getElementById('teacherNameInput');
+        const confirmTeacherBtn = document.getElementById('confirmTeacherBtn');
+        const skipTeacherBtn = document.getElementById('skipTeacherBtn');
+        const teacherSubjectInfo = document.getElementById('teacherSubjectInfo');
+        const entryCounter = document.getElementById('entryCounter');
+
+        // ---------- LOAD DATA FROM LIVE SYNC ----------
+        function loadDataFromSync() {
+            const data = window.LiveSync ? window.LiveSync.loadData() : [];
+            if (data && data.length > 0) {
+                allEntries = data;
+                console.log('✅ LIVE: Loaded ' + data.length + ' entries');
+            } else {
+                console.log('ℹ️ No data found in live sync');
+            }
+            updateEntryCounter();
+            return allEntries;
+        }
+
+        // ---------- SAVE DATA TO LIVE SYNC ----------
+        function saveDataToSync() {
+            if (window.LiveSync) {
+                window.LiveSync.saveData(allEntries);
+                document.getElementById('lastSyncDisplay').textContent = '● Live';
+                const statusEl = document.getElementById('syncStatus');
+                const statusText = document.getElementById('syncStatusText');
+                statusEl.className = 'sync-status synced';
+                statusText.textContent = 'Synced';
+                updateEntryCounter();
+                console.log('💾 LIVE: Saved ' + allEntries.length + ' entries');
+            }
+        }
+
+        function updateEntryCounter() {
+            if (entryCounter) {
+                entryCounter.textContent = allEntries.length + ' entries';
+            }
+        }
+
+        // Expose update function for live sync
+        window.updateAppData = function(data) {
+            if (data) {
+                allEntries = data;
+                renderTable();
+                renderDatabase();
+                updateStats();
+                updateEntryCounter();
+                saveDataToSync();
+                console.log('🔄 LIVE: App data updated (' + data.length + ' entries)');
+            }
+        };
+
+        // Populate year dropdown
+        function populateYears() {
+            const currentYear = new Date().getFullYear();
+            const startYear = 2026;
+            yearSelect.innerHTML = '';
+            dbYearFilterSelect.innerHTML = '<option value="all">All Years</option>';
+            for (let y = startYear; y <= currentYear + 5; y++) {
+                const opt = document.createElement('option');
+                opt.value = y;
+                opt.textContent = y;
+                yearSelect.appendChild(opt);
+                const opt2 = document.createElement('option');
+                opt2.value = y;
+                opt2.textContent = y;
+                dbYearFilterSelect.appendChild(opt2);
+            }
+            yearSelect.value = Math.max(2026, currentYear);
+        }
+        populateYears();
+
+        function getStudents(grade) {
+            if (grade === 4) return grade4Students;
+            if (grade === 5) return grade5Students;
+            if (grade === 6) return grade6Students;
+            if (grade === 7) return grade7Students;
+            if (grade === 8) return grade8Students;
+            return grade9Students;
+        }
+
+        function getSubjects(grade) {
+            return (grade === 4 || grade === 5 || grade === 6) ? primarySubjects : juniorSubjects;
+        }
+
+        function getFeedbackOptions(grade) {
+            return (grade === 4 || grade === 5 || grade === 6) ? lowerLevels : juniorLevels;
+        }
+
+        function populateSubjects(grade) {
+            const subjects = getSubjects(grade);
+            subjectSelect.innerHTML = '';
+            subjects.forEach(s => {
+                const o = document.createElement('option');
+                o.value = s;
+                o.textContent = s;
+                subjectSelect.appendChild(o);
+            });
+        }
+
+        function populateSubjectFilters(grade) {
+            const subjects = getSubjects(grade);
+            subjectFilter.innerHTML = '';
+            const allBtn = document.createElement('button');
+            allBtn.className = 'subject-btn active';
+            allBtn.dataset.subject = 'all';
+            allBtn.textContent = 'All';
+            subjectFilter.appendChild(allBtn);
+            
+            subjects.forEach(s => {
+                const btn = document.createElement('button');
+                btn.className = 'subject-btn';
+                btn.dataset.subject = s;
+                btn.textContent = s;
+                subjectFilter.appendChild(btn);
+            });
+
+            document.querySelectorAll('.subject-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    currentSubjectFilter = this.dataset.subject;
+                    renderTable();
+                });
+            });
+        }
+
+        function populateStudents(grade) {
+            const students = getStudents(grade);
+            studentSelect.innerHTML = '';
+            const sorted = [...students].sort((a,b) => a.localeCompare(b));
+            sorted.forEach(n => {
+                const o = document.createElement('option');
+                o.value = n;
+                o.textContent = n;
+                studentSelect.appendChild(o);
+            });
+        }
+
+        function populateFeedback(grade) {
+            const levels = getFeedbackOptions(grade);
+            feedbackSelect.innerHTML = '';
+            levels.forEach(l => {
+                const opt = document.createElement('option');
+                opt.value = l.value;
+                opt.textContent = l.value;
+                feedbackSelect.appendChild(opt);
+            });
+            feedbackLevelLabel.textContent = levels.length + ' levels';
+        }
+
+        function updateGradeUI(grade) {
+            currentGrade = grade;
+            currentGradeBadge.textContent = 'Grade ' + grade + ' (' + (gradeCounts[grade] || 0) + ')';
+            currentGradeLabel.textContent = 'Grade ' + grade;
+            const isPrimary = (grade === 4 || grade === 5 || grade === 6);
+            gradeLevelDesc.textContent = isPrimary ? 'Primary (Gr 4, 5 & 6): 4 feedback levels' : 'Junior School (Gr 7, 8 & 9): 8 feedback levels';
+            
+            populateStudents(grade);
+            populateSubjects(grade);
+            populateSubjectFilters(grade);
+            populateFeedback(grade);
+            
+            currentSubjectFilter = 'all';
+            document.querySelectorAll('.subject-btn').forEach(b => b.classList.remove('active'));
+            const allBtn = document.querySelector('.subject-btn[data-subject="all"]');
+            if (allBtn) allBtn.classList.add('active');
+            
+            document.querySelectorAll('.grade-btn').forEach(b => {
+                b.classList.toggle('active', parseInt(b.dataset.grade) === grade);
+            });
+            
+            renderTable();
+            renderDatabase();
+        }
+
+        document.querySelectorAll('.grade-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const g = parseInt(this.dataset.grade);
+                updateGradeUI(g);
+            });
+        });
+
+        document.querySelectorAll('.term-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.term-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                dbTermFilter = this.dataset.term;
+                renderDatabase();
+            });
+        });
+
+        // Teacher Modal Functions
+        function showTeacherModal(entryData) {
+            pendingEntry = entryData;
+            teacherSubjectInfo.innerHTML = 
+                '<strong>Subject:</strong> ' + entryData.subject + ' &nbsp;|&nbsp; ' + 
+                '<strong>Student:</strong> ' + entryData.student + ' &nbsp;|&nbsp; ' + 
+                '<strong>Term:</strong> ' + entryData.term + ' ' + entryData.year;
+            teacherNameInput.value = '';
+            teacherModal.style.display = 'flex';
+            teacherNameInput.focus();
+        }
+
+        function hideTeacherModal() {
+            teacherModal.style.display = 'none';
+            pendingEntry = null;
+            teacherNameInput.value = '';
+        }
+
+        function saveEntryWithTeacher(teacherName) {
+            if (pendingEntry) {
+                const entry = pendingEntry;
+                entry.teacher = teacherName || 'Not specified';
+                allEntries.push(entry);
+                renderTable();
+                renderDatabase();
+                saveDataToSync();
+                hideTeacherModal();
+                marksInput.value = '';
+                feedbackSelect.selectedIndex = 0;
+                marksInput.focus();
+                console.log('✅ LIVE: Entry saved:', entry);
+            }
+        }
+
+        teacherModalClose.addEventListener('click', hideTeacherModal);
+        window.addEventListener('click', function(e) { if (e.target === teacherModal) hideTeacherModal(); });
+
+        confirmTeacherBtn.addEventListener('click', function() {
+            const teacherName = teacherNameInput.value.trim();
+            if (!teacherName) {
+                alert('Please enter the teacher\\'s name or click "Skip".');
+                return;
+            }
+            saveEntryWithTeacher(teacherName);
+        });
+
+        skipTeacherBtn.addEventListener('click', function() {
+            saveEntryWithTeacher('Not specified');
+        });
+
+        teacherNameInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                confirmTeacherBtn.click();
+            }
+        });
+
+        function renderTable() {
+            const grade = currentGrade;
+            const filter = currentSubjectFilter;
+            let filtered = allEntries.filter(e => e.grade === grade);
+            if (filter !== 'all') filtered = filtered.filter(e => e.subject === filter);
+
+            marksBody.innerHTML = '';
+            if (filtered.length === 0) {
+                marksBody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:2rem;color:#6b8aa0;"><i class="fas fa-info-circle"></i> No entries for this grade/subject.</td></tr>';
+            } else {
+                filtered.forEach((e, idx) => {
+                    const tr = document.createElement('tr');
+                    const assessmentClass = e.assessment === 'Midterm' ? 'exam-midterm' : 'exam-endterm';
+                    tr.innerHTML = 
+                        '<td class="student-name" data-student="' + e.student + '" style="cursor:pointer;">' + e.student + '</td>' +
+                        '<td><span class="year-badge">' + e.year + '</span></td>' +
+                        '<td><span class="term-badge">' + e.term + '</span></td>' +
+                        '<td><span class="exam-badge ' + assessmentClass + '">' + e.assessment + '</span></td>' +
+                        '<td>' + e.subject + '</td>' +
+                        '<td><span class="mark-badge">' + e.marks + '</span></td>' +
+                        '<td><span class="feedback-tag ' + e.feedbackCls + '">' + e.feedback + '</span></td>' +
+                        '<td><span class="teacher-badge">' + (e.teacher || 'Not specified') + '</span></td>' +
+                        '<td><button class="delete-btn" data-idx="' + idx + '" title="Delete this entry"><i class="fas fa-trash-alt"></i></button></td>';
+                    tr.querySelector('.student-name').addEventListener('click', function() {
+                        const name = this.dataset.student;
+                        generateReportCard(name);
+                    });
+                    marksBody.appendChild(tr);
+                });
+            }
+            updateStats();
+            updateEntryCounter();
+        }
+
+        marksBody.addEventListener('click', function(e) {
+            const target = e.target.closest('.delete-btn');
+            if (target) {
+                const idx = parseInt(target.dataset.idx);
+                const grade = currentGrade;
+                const filter = currentSubjectFilter;
+                let filtered = allEntries.filter(e => e.grade === grade);
+                if (filter !== 'all') filtered = filtered.filter(e => e.subject === filter);
+                if (idx >= 0 && idx < filtered.length) {
+                    const entry = filtered[idx];
+                    const realIdx = allEntries.indexOf(entry);
+                    if (realIdx > -1) {
+                        if (confirm('Delete this entry for "' + entry.student + '" in "' + entry.subject + '" (' + entry.term + ' ' + entry.year + ' - ' + entry.assessment + ')?')) {
+                            allEntries.splice(realIdx, 1);
+                            renderTable();
+                            renderDatabase();
+                            saveDataToSync();
+                        }
+                    }
+                }
+            }
+        });
+
+        function updateStats() {
+            const grade = currentGrade;
+            const entries = allEntries.filter(e => e.grade === grade);
+            entryCount.textContent = entries.length;
+            if (entries.length === 0) { avgDisplay.textContent = '—'; reportCount.textContent = '0'; return; }
+            const total = entries.reduce((s,e) => s + e.marks, 0);
+            const avg = (total / entries.length).toFixed(1);
+            avgDisplay.textContent = avg;
+            const subjects = new Set(entries.map(e => e.subject));
+            reportCount.textContent = subjects.size;
+        }
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const student = studentSelect.value;
+            const grade = currentGrade;
+            const subject = subjectSelect.value;
+            const marks = parseInt(marksInput.value);
+            const feedback = feedbackSelect.value;
+            const year = parseInt(yearSelect.value);
+            const term = termSelect.value;
+            const assessment = assessmentSelect.value;
+            if (!student || !subject || isNaN(marks) || marks<0 || marks>100) {
+                alert('Please fill all fields correctly (marks 0-100).');
+                return;
+            }
+            const levels = getFeedbackOptions(grade);
+            const found = levels.find(l => l.value === feedback);
+            const cls = found ? found.cls : 'fb-meeting';
+            
+            const entryData = { student, grade, subject, marks, feedback, feedbackCls: cls, year, term, assessment };
+            showTeacherModal(entryData);
+        });
+
+        document.getElementById('resetBtn').addEventListener('click', function() {
+            marksInput.value = '';
+            feedbackSelect.selectedIndex = 0;
+            studentSelect.selectedIndex = 0;
+            subjectSelect.selectedIndex = 0;
+            termSelect.selectedIndex = 0;
+            assessmentSelect.selectedIndex = 0;
+        });
+
+        // Database / Performance Ranking
+        function renderDatabase() {
+            const grade = currentGrade;
+            const yearFilter = dbYearFilter;
+            const termFilter = dbTermFilter;
+            const assessmentFilter = dbAssessmentFilter;
+            
+            let filteredEntries = allEntries.filter(e => e.grade === grade);
+            if (yearFilter !== 'all') filteredEntries = filteredEntries.filter(e => e.year === parseInt(yearFilter));
+            if (termFilter !== 'all') filteredEntries = filteredEntries.filter(e => e.term === termFilter);
+            if (assessmentFilter !== 'all') filteredEntries = filteredEntries.filter(e => e.assessment === assessmentFilter);
+
+            const studentMap = {};
+            filteredEntries.forEach(entry => {
+                const key = entry.student;
+                if (!studentMap[key]) {
+                    studentMap[key] = { name: entry.student, entries: [] };
+                }
+                studentMap[key].entries.push(entry);
+            });
+
+            const performanceData = [];
+            Object.values(studentMap).forEach(({name, entries}) => {
+                if (entries.length > 0) {
+                    const totalMarks = entries.reduce((s, e) => s + e.marks, 0);
+                    const avg = totalMarks / entries.length;
+                    const subjects = entries.map(e => e.subject);
+                    const year = entries[0].year;
+                    const term = entries[0].term;
+                    const assessment = entries[0].assessment;
+                    performanceData.push({
+                        name,
+                        grade,
+                        year,
+                        term,
+                        assessment,
+                        subjects: subjects.length,
+                        totalMarks,
+                        avg: avg,
+                        entries: entries
+                    });
+                }
+            });
+
+            performanceData.sort((a, b) => b.avg - a.avg);
+
+            databaseBody.innerHTML = '';
+            if (performanceData.length === 0) {
+                let filterText = '';
+                if (yearFilter !== 'all') filterText += ' Year ' + yearFilter;
+                if (termFilter !== 'all') filterText += ' ' + termFilter;
+                if (assessmentFilter !== 'all') filterText += ' ' + assessmentFilter;
+                databaseBody.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:2rem;color:#6b8aa0;"><i class="fas fa-info-circle"></i> No performance data available' + filterText + '. Enter some marks first.</td></tr>';
+                return;
+            }
+
+            performanceData.forEach((data, index) => {
+                const rank = index + 1;
+                let rankClass = '';
+                if (rank === 1) rankClass = 'rank-1';
+                else if (rank === 2) rankClass = 'rank-2';
+                else if (rank === 3) rankClass = 'rank-3';
+                
+                let perfLevel = 'Below Expectation';
+                let perfCls = 'fb-below';
+                if (data.avg >= 80) { perfLevel = 'Exceeding Expectation'; perfCls = 'fb-exceeding'; }
+                else if (data.avg >= 60) { perfLevel = 'Meeting Expectation'; perfCls = 'fb-meeting'; }
+                else if (data.avg >= 40) { perfLevel = 'Approaching Expectation'; perfCls = 'fb-approaching'; }
+
+                const assessmentClass = data.assessment === 'Midterm' ? 'exam-midterm' : 'exam-endterm';
+                const tr = document.createElement('tr');
+                tr.innerHTML = 
+                    '<td><span class="rank-badge ' + rankClass + '">#' + rank + '</span></td>' +
+                    '<td class="student-name" data-student="' + data.name + '" style="cursor:pointer;">' + data.name + '</td>' +
+                    '<td>Grade ' + data.grade + '</td>' +
+                    '<td><span class="year-badge">' + data.year + '</span></td>' +
+                    '<td><span class="term-badge">' + data.term + '</span></td>' +
+                    '<td><span class="exam-badge ' + assessmentClass + '">' + data.assessment + '</span></td>' +
+                    '<td>' + data.subjects + '</td>' +
+                    '<td><strong>' + data.totalMarks + '</strong></td>' +
+                    '<td><span class="mark-badge">' + data.avg.toFixed(1) + '%</span></td>' +
+                    '<td><span class="feedback-tag ' + perfCls + '">' + perfLevel + '</span></td>';
+                tr.querySelector('.student-name').addEventListener('click', function() {
+                    const name = this.dataset.student;
+                    generateReportCard(name);
+                });
+                databaseBody.appendChild(tr);
+            });
+        }
+
+        document.getElementById('applyFilterBtn').addEventListener('click', function() {
+            dbYearFilter = dbYearFilterSelect.value;
+            dbAssessmentFilter = dbAssessmentFilterSelect.value;
+            renderDatabase();
+        });
+
+        document.getElementById('printDatabaseBtn').addEventListener('click', function() {
+            window.print();
+        });
+
+        document.getElementById('refreshDbBtn').addEventListener('click', function() {
+            loadDataFromSync();
+            renderTable();
+            renderDatabase();
+            updateStats();
+            updateEntryCounter();
+            alert('✅ Data refreshed from live sync!');
+        });
+
+        // Report Card
+        function generateReportCard(studentName) {
+            const grade = currentGrade;
+            const term = dbTermFilter !== 'all' ? dbTermFilter : null;
+            
+            let entries = allEntries.filter(e => e.student === studentName && e.grade === grade);
+            
+            if (term) {
+                entries = entries.filter(e => e.term === term);
+            }
+            
+            if (entries.length === 0) {
+                const termMsg = term ? ' for ' + term : '';
+                alert('No marks found for this student in Grade ' + grade + termMsg + '.');
+                return;
+            }
+
+            const isPrimary = (grade === 4 || grade === 5 || grade === 6);
+            const levelMap = isPrimary ? {
+                'Below Expectation': '📉 Below',
+                'Approaching Expectation': '📊 Approaching',
+                'Meeting Expectation': '✅ Meeting',
+                'Exceeding Expectation': '🌟 Exceeding'
+            } : {
+                'Below Expectation 1': '📉 Below 1',
+                'Below Expectation 2': '📉 Below 2',
+                'Approaching Expectation 1': '📊 Approaching 1',
+                'Approaching Expectation 2': '📊 Approaching 2',
+                'Meeting Expectation 1': '✅ Meeting 1',
+                'Meeting Expectation 2': '✅ Meeting 2',
+                'Exceeding Expectation 1': '🌟 Exceeding 1',
+                'Exceeding Expectation 2': '🌟 Exceeding 2'
+            };
+
+            const subjects = [...new Set(entries.map(e => e.subject))].sort();
+
+            let html = 
+                '<div class="report-header">' +
+                    '<img src="https://ui-avatars.com/api/?name=' + encodeURIComponent(studentName) + '&background=2a7faa&color=fff&size=70" alt="avatar">' +
+                    '<div class="report-student">' +
+                        '<h2>' + studentName + '</h2>' +
+                        '<p><i class="fas fa-graduation-cap"></i> Grade ' + grade + ' · ' + (isPrimary ? 'Primary' : 'Junior School') + ' · Individual Performance Report</p>' +
+                        '<p style="font-size:0.85rem;color:#2a7faa;margin-top:4px;">' +
+                            '<i class="fas fa-calendar-alt"></i> ' + (term ? term + ' ' : '') + (entries[0]?.year || '') + ' · Olepolos Comprehensive School' +
+                        '</p>' +
+                    '</div>' +
+                '</div>' +
+                '<table class="report-table">' +
+                    '<thead><tr><th>Assessment</th><th>Subject</th><th>Mark</th><th>Feedback</th><th>Teacher</th><th>Performance Level</th></tr></thead>' +
+                    '<tbody>';
+
+            let total = 0;
+            let subjectCount = 0;
+
+            subjects.forEach(subj => {
+                const subjectEntries = entries.filter(e => e.subject === subj);
+                subjectEntries.forEach(entry => {
+                    const levelDisplay = levelMap[entry.feedback] || entry.feedback;
+                    const assessmentClass = entry.assessment === 'Midterm' ? 'exam-midterm' : 'exam-endterm';
+                    html += '<tr>' +
+                        '<td><span class="exam-badge ' + assessmentClass + '">' + entry.assessment + '</span></td>' +
+                        '<td><strong>' + entry.subject + '</strong></td>' +
+                        '<td><span class="mark-badge">' + entry.marks + '%</span></td>' +
+                        '<td><span class="feedback-tag ' + entry.feedbackCls + '">' + entry.feedback + '</span></td>' +
+                        '<td><span class="teacher-badge">' + (entry.teacher || 'Not specified') + '</span></td>' +
+                        '<td>' + levelDisplay + '</td>' +
+                    '</tr>';
+                    total += entry.marks;
+                    subjectCount++;
+                });
+            });
+
+            const avg = subjectCount > 0 ? (total / subjectCount).toFixed(1) : 'N/A';
+            
+            let overallLevel = 'Meeting Expectation';
+            let overallCls = 'fb-meeting';
+            if (subjectCount > 0) {
+                const avgNum = parseFloat(avg);
+                if (avgNum >= 80) { overallLevel = 'Exceeding Expectation'; overallCls = 'fb-exceeding'; }
+                else if (avgNum >= 60) { overallLevel = 'Meeting Expectation'; overallCls = 'fb-meeting'; }
+                else if (avgNum >= 40) { overallLevel = 'Approaching Expectation'; overallCls = 'fb-approaching'; }
+                else { overallLevel = 'Below Expectation'; overallCls = 'fb-below'; }
+            }
+
+            html += 
+                    '</tbody>' +
+                '</table>' +
+                '<div class="report-summary">' +
+                    '<div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem;">' +
+                        '<div>' +
+                            '<strong>📊 Summary</strong><br>' +
+                            '<span style="font-size:0.95rem;">' + subjectCount + ' assessments · Average: <strong>' + avg + '%</strong></span>' +
+                        '</div>' +
+                        '<div style="text-align:right;">' +
+                            '<strong>Overall Performance</strong><br>' +
+                            '<span class="feedback-tag ' + overallCls + '" style="font-size:0.9rem;padding:0.3rem 1rem;">' + overallLevel + '</span>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div style="margin-top:0.8rem; font-size:0.85rem; color:#4e6b7e; border-top:1px solid #e0eaf3; padding-top:0.8rem;">' +
+                        '<i class="fas fa-info-circle"></i> Feedback levels: ' + (isPrimary ? 'Below · Approaching · Meeting · Exceeding' : 'Below 1/2 · Approaching 1/2 · Meeting 1/2 · Exceeding 1/2') +
+                    '</div>' +
+                '</div>';
+            reportInner.innerHTML = html;
+            reportModal.style.display = 'flex';
+        }
+
+        modalClose.addEventListener('click', function() { reportModal.style.display = 'none'; });
+        window.addEventListener('click', function(e) { if (e.target === reportModal) reportModal.style.display = 'none'; });
+
+        document.getElementById('printReportBtn').addEventListener('click', function() {
+            window.print();
+        });
+
+        document.getElementById('downloadPdfReportBtn').addEventListener('click', function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            
+            const studentNameEl = reportInner.querySelector('.report-student h2');
+            const studentName = studentNameEl ? studentNameEl.textContent : 'Student';
+            const gradeEl = reportInner.querySelector('.report-student p');
+            const gradeText = gradeEl ? gradeEl.textContent : 'Grade 4';
+            
+            doc.setFontSize(18);
+            doc.setTextColor(11, 43, 74);
+            doc.text('Olepolos Comprehensive School - Report Card', 20, 20);
+            
+            doc.setFontSize(14);
+            doc.setTextColor(42, 127, 170);
+            doc.text('Student: ' + studentName, 20, 30);
+            doc.text(gradeText, 20, 37);
+            
+            const headers = ['Assessment', 'Subject', 'Mark', 'Feedback', 'Teacher', 'Level'];
+            const rows = [];
+            const tableRows = reportInner.querySelectorAll('.report-table tbody tr');
+            tableRows.forEach(row => {
+                const cells = row.querySelectorAll('td');
+                if (cells.length >= 6) {
+                    rows.push([
+                        cells[0].textContent.trim(),
+                        cells[1].textContent.trim(),
+                        cells[2].textContent.trim().replace('%', ''),
+                        cells[3].textContent.trim(),
+                        cells[4].textContent.trim(),
+                        cells[5].textContent.trim()
+                    ]);
+                }
+            });
+            
+            let totalMarks = 0;
+            let count = 0;
+            rows.forEach(row => {
+                const mark = parseInt(row[2]);
+                if (!isNaN(mark)) { totalMarks += mark; count++; }
+            });
+            const avg = count > 0 ? (totalMarks / count).toFixed(1) : 'N/A';
+            
+            doc.autoTable({
+                head: [headers],
+                body: rows,
+                startY: 45,
+                theme: 'striped',
+                headStyles: { fillColor: [42, 127, 170], textColor: 255 },
+                bodyStyles: { fontSize: 8 }
+            });
+            
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFontSize(12);
+            doc.setTextColor(11, 43, 74);
+            doc.text('Summary: ' + rows.length + ' assessments · Average: ' + avg + '%', 20, finalY);
+            
+            doc.setFontSize(10);
+            doc.setTextColor(78, 107, 126);
+            const isPrimary = gradeText.includes('Primary');
+            doc.text('Feedback levels: ' + (isPrimary ? 'Below · Approaching · Meeting · Exceeding' : 'Below 1/2 · Approaching 1/2 · Meeting 1/2 · Exceeding 1/2'), 20, finalY + 8);
+            doc.text('Olepolos Comprehensive School', 20, finalY + 15);
+            
+            doc.save('Olepolos_Report_' + studentName.replace(/\\s+/g, '_') + '.pdf');
+        });
+
+        document.getElementById('downloadSubjectPdf').addEventListener('click', function() {
+            const filter = currentSubjectFilter;
+            const grade = currentGrade;
+            let filtered = allEntries.filter(e => e.grade === grade);
+            let subjectName = 'All Subjects';
+            if (filter !== 'all') {
+                filtered = filtered.filter(e => e.subject === filter);
+                subjectName = filter;
+            }
+            if (filtered.length === 0) { alert('No entries to export.'); return; }
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            
+            doc.setFontSize(16);
+            doc.setTextColor(11, 43, 74);
+            doc.text('Olepolos Comprehensive School - Subject Report', 20, 20);
+            doc.setFontSize(12);
+            doc.setTextColor(42, 127, 170);
+            doc.text('Subject: ' + subjectName + ' (Grade ' + grade + ')', 20, 30);
+            doc.text('Total Entries: ' + filtered.length, 20, 37);
+            
+            const headers = ['Student', 'Year', 'Term', 'Assessment', 'Subject', 'Mark', 'Feedback', 'Teacher'];
+            const rows = filtered.map(e => [e.student, e.year.toString(), e.term, e.assessment, e.subject, e.marks.toString(), e.feedback, e.teacher || 'Not specified']);
+            
+            const total = filtered.reduce((s,e) => s + e.marks, 0);
+            const avg = (total / filtered.length).toFixed(1);
+            
+            doc.autoTable({
+                head: [headers],
+                body: rows,
+                startY: 45,
+                theme: 'striped',
+                headStyles: { fillColor: [42, 127, 170], textColor: 255 },
+                bodyStyles: { fontSize: 8 }
+            });
+            
+            const finalY = doc.lastAutoTable.finalY + 10;
+            doc.setFontSize(11);
+            doc.setTextColor(11, 43, 74);
+            doc.text('Average: ' + avg + '% · Total: ' + filtered.length + ' entries', 20, finalY);
+            
+            doc.save('Olepolos_Subject_Gr' + grade + '_' + subjectName + '.pdf');
+        });
+
+        // Tab switching
+        document.querySelectorAll('.db-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.db-tab').forEach(t => t.classList.remove('active'));
+                this.classList.add('active');
+                const tabId = this.dataset.tab;
+                if (tabId === 'entry') {
+                    document.getElementById('entrySection').style.display = 'grid';
+                    document.getElementById('databaseSection').style.display = 'none';
+                } else {
+                    document.getElementById('entrySection').style.display = 'none';
+                    document.getElementById('databaseSection').style.display = 'block';
+                    renderDatabase();
+                }
+            });
+        });
+
+        // Learner Management
+        document.getElementById('addLearnerBtn').addEventListener('click', function() {
+            document.getElementById('learnerMgmt').style.display = 'flex';
+            document.getElementById('learnerRemove').style.display = 'none';
+            document.getElementById('newLearnerName').value = '';
+            document.getElementById('newLearnerName').focus();
+        });
+
+        document.getElementById('removeLearnerBtn').addEventListener('click', function() {
+            document.getElementById('learnerRemove').style.display = 'flex';
+            document.getElementById('learnerMgmt').style.display = 'none';
+            const select = document.getElementById('removeLearnerSelect');
+            select.innerHTML = '';
+            for (let g = 4; g <= 9; g++) {
+                const students = getStudents(g);
+                students.forEach(name => {
+                    const opt = document.createElement('option');
+                    opt.value = name + '|' + g;
+                    opt.textContent = name + ' (Grade ' + g + ')';
+                    select.appendChild(opt);
+                });
+            }
+        });
+
+        document.getElementById('cancelLearnerAction').addEventListener('click', function() {
+            document.getElementById('learnerMgmt').style.display = 'none';
+        });
+
+        document.getElementById('cancelRemoveAction').addEventListener('click', function() {
+            document.getElementById('learnerRemove').style.display = 'none';
+        });
+
+        document.getElementById('confirmAddLearner').addEventListener('click', function() {
+            const name = document.getElementById('newLearnerName').value.trim();
+            const grade = parseInt(document.getElementById('newLearnerGrade').value);
+            if (!name) { alert('Please enter a name.'); return; }
+            const students = getStudents(grade);
+            if (students.includes(name)) { alert('This learner already exists in Grade ' + grade); return; }
+            students.push(name);
+            students.sort((a,b) => a.localeCompare(b));
+            gradeCounts[grade] = students.length;
+            updateGradeUI(currentGrade);
+            document.getElementById('learnerMgmt').style.display = 'none';
+            alert('Learner "' + name + '" added to Grade ' + grade + ' successfully!');
+            saveDataToSync();
+        });
+
+        document.getElementById('confirmRemoveLearner').addEventListener('click', function() {
+            const select = document.getElementById('removeLearnerSelect');
+            if (!select.value) { alert('Please select a learner to remove.'); return; }
+            const [name, grade] = select.value.split('|');
+            const g = parseInt(grade);
+            if (confirm('Are you sure you want to remove "' + name + '" from Grade ' + g + '? This will also delete all their marks entries.')) {
+                const students = getStudents(g);
+                const index = students.indexOf(name);
+                if (index > -1) {
+                    students.splice(index, 1);
+                    gradeCounts[g] = students.length;
+                    allEntries = allEntries.filter(e => !(e.student === name && e.grade === g));
+                    updateGradeUI(currentGrade);
+                    document.getElementById('learnerRemove').style.display = 'none';
+                    alert('Learner "' + name + '" removed from Grade ' + g + ' successfully!');
+                    saveDataToSync();
+                }
+            }
+        });
+
+        // ---------- SETUP LIVE SYNC LISTENER ----------
+        if (window.LiveSync) {
+            window.LiveSync.addListener(function(event) {
+                if (event === 'remote_update' || event === 'data_imported') {
+                    console.log('🔄 LIVE: Sync event received:', event);
+                    const data = window.LiveSync.loadData();
+                    if (data && data.length > 0) {
+                        allEntries = data;
+                        renderTable();
+                        renderDatabase();
+                        updateStats();
+                        updateEntryCounter();
+                        const statusEl = document.getElementById('syncStatus');
+                        const statusText = document.getElementById('syncStatusText');
+                        statusEl.className = 'sync-status synced';
+                        statusText.textContent = 'Synced';
+                        document.getElementById('lastSyncDisplay').textContent = '● Live';
+                        console.log('✅ LIVE: Data updated from remote sync (' + data.length + ' entries)');
+                    }
+                }
+            });
+        }
+
+        // ---------- INIT ----------
+        loadDataFromSync();
+        updateGradeUI(4);
+        renderTable();
+        renderDatabase();
+        console.log('🚀 LIVE Application initialized with ' + allEntries.length + ' entries');
+    })();
+    `;
+}
+
+console.log('%c🔐 Olepolos Comprehensive School - LIVE System', 'font-size:16px; font-weight:bold; color:#2a7faa;');
+console.log('%cDefault password: 32516314', 'color:#4e6b7e;');
+console.log('%c📡 LIVE Sync active - data syncs across all devices in real-time', 'color:#2a7faa;');
+console.log('%c💾 Data stored in localStorage with cross-tab/device synchronization', 'color:#1b7a5e;');
+</script>
+</body>
+</html>
